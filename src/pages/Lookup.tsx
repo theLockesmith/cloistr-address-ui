@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { cloistrNip05Host } from '../lib/config'
 
+// Unset when the deployment's /config.js has no nip05Domain; the Cloistr
+// provider is then left out and the page says so (no production fallback).
+const CLOISTR_NIP05_HOST = cloistrNip05Host()
+
 // Known NIP-05 providers to search
 const NIP05_PROVIDERS = [
-  { domain: cloistrNip05Host(), name: 'Cloistr' },
+  ...(CLOISTR_NIP05_HOST ? [{ domain: CLOISTR_NIP05_HOST, name: 'Cloistr' }] : []),
   { domain: 'primal.net', name: 'Primal' },
   { domain: 'nostr.band', name: 'Nostr.band' },
   { domain: 'snort.social', name: 'Snort' },
@@ -205,8 +209,13 @@ export function Lookup() {
             </button>
           </div>
           <p className="search-hint">
-            Searches {NIP05_PROVIDERS.length} NIP-05 providers including Cloistr, Primal, Snort, and more
+            Searches {NIP05_PROVIDERS.length} NIP-05 providers including {CLOISTR_NIP05_HOST ? 'Cloistr, ' : ''}Primal, Snort, and more
           </p>
+          {!CLOISTR_NIP05_HOST && (
+            <p className="search-hint" role="alert">
+              Cloistr names can&apos;t be searched: this deployment&apos;s configuration has no NIP-05 domain.
+            </p>
+          )}
         </section>
 
         {hasSearched && (
