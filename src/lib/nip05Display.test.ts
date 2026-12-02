@@ -2,8 +2,22 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+// Every value @cloistr/collab-common 0.9 requires (it fails closed): config.ts
+// reads the service config when it is imported, so a test that only sets the
+// value it is about would throw at import. The test's own values go on top.
+const REQUIRED = {
+  relayUrl: 'wss://relay.example.test',
+  blossomUrl: 'https://files.example.test',
+  discoveryUrl: 'https://discover.example.test',
+  signerUrl: 'https://signer.example.test',
+  environment: 'test',
+}
+
 function withRuntimeConfig(cfg: Record<string, unknown> | undefined) {
-  vi.stubGlobal('window', { __CLOISTR_CONFIG__: cfg, location: { hostname: 'me.example.test' } })
+  vi.stubGlobal('window', {
+    __CLOISTR_CONFIG__: cfg === undefined ? undefined : { ...REQUIRED, ...cfg },
+    location: { hostname: 'me.example.test' },
+  })
 }
 
 async function loadConfig() {
