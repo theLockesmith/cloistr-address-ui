@@ -6,6 +6,7 @@ import { api } from '../lib/api'
 import { PaymentQR } from '../components'
 import type { PurchaseQuoteResponse, PurchaseInvoiceResponse } from '../lib/types'
 import { formatPrice } from '../lib/pricing'
+import { nip05Address } from '../lib/config'
 
 export function Purchase() {
   const params = useParams<{ username: string }>()
@@ -35,7 +36,7 @@ export function Purchase() {
       setQuote(response)
 
       if (!response.available) {
-        setError(`${params.username}@cloistr.xyz is no longer available`)
+        setError(`${nip05Address(params.username ?? '')} is no longer available`)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load quote')
@@ -105,7 +106,7 @@ export function Purchase() {
   return (
     <div className="page purchase-page">
       <div className="purchase-card">
-        <h1>Purchase {params.username}@cloistr.xyz</h1>
+        <h1>Purchase {nip05Address(params.username ?? '')}</h1>
 
         {!authState.pubkey && (
           <LoginPrompt
@@ -131,7 +132,7 @@ export function Purchase() {
             <div className="quote-details">
               <div className="quote-row">
                 <span>Username</span>
-                <span className="quote-value">{quote.username}@cloistr.xyz</span>
+                <span className="quote-value">{nip05Address(quote.username)}</span>
               </div>
               <div className="quote-row">
                 <span>Tier</span>

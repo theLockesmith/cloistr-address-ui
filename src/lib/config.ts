@@ -20,11 +20,32 @@ export const serviceConfig = getServiceConfig()
  * misconfigured deployment can never query production.
  */
 export function cloistrNip05Host(): string {
-  const raw = typeof window === 'undefined' ? undefined : window.__CLOISTR_CONFIG__
-  const domain = raw && typeof raw === 'object' ? (raw as { nip05Domain?: unknown }).nip05Domain : undefined
-  if (typeof domain === 'string' && domain.trim() !== '') {
-    return domain.trim()
+  const domain = nip05Domain()
+  if (domain) {
+    return domain
   }
   console.error('[config] nip05Domain is not set in /config.js (CLOISTR_NIP05_DOMAIN); Cloistr name lookup is disabled')
   return ''
+}
+
+/** The configured NIP-05 domain from /config.js, or '' when unset. Silent. */
+export function nip05Domain(): string {
+  const raw = typeof window === 'undefined' ? undefined : window.__CLOISTR_CONFIG__
+  const domain = raw && typeof raw === 'object' ? (raw as { nip05Domain?: unknown }).nip05Domain : undefined
+  return typeof domain === 'string' ? domain.trim() : ''
+}
+
+/**
+ * '@domain' for display after a username, or '' when the domain is unset, so
+ * a self-hosted or misconfigured deployment never tells users their address
+ * is on a domain it is not.
+ */
+export function nip05Suffix(): string {
+  const domain = nip05Domain()
+  return domain ? `@${domain}` : ''
+}
+
+/** A user's NIP-05 address for display: name@domain, or the bare name when unset. */
+export function nip05Address(username: string): string {
+  return `${username}${nip05Suffix()}`
 }

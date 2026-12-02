@@ -11,7 +11,7 @@ import {
   freeAllowanceNote,
 } from '../lib/pricing'
 import { api } from '../lib/api'
-import { serviceConfig } from '../lib/config'
+import { serviceConfig, nip05Address, nip05Suffix } from '../lib/config'
 import type { PricingTiersResponse } from '../lib/types'
 
 export function Register() {
@@ -81,7 +81,7 @@ export function Register() {
 
         <section className="signup-section">
           <div className="signup-card">
-            <h2>Get Your @cloistr.xyz Address</h2>
+            <h2>Get Your {nip05Suffix() ? `${nip05Suffix()} ` : ''}Address</h2>
             <UsernameInput onSelect={handleUsernameSelect} />
 
             {selectedUsername && isAvailable && (
@@ -89,7 +89,7 @@ export function Register() {
                 className="btn btn-primary btn-large"
                 onClick={handleGetAddress}
               >
-                Get {selectedUsername}@cloistr.xyz
+                Get {nip05Address(selectedUsername)}
                 {/* Never `{priceSats && …}`: 0 is a real price here (free
                     names) and JSX renders the number, which welded a "0" onto
                     the end of the address. */}
@@ -104,7 +104,7 @@ export function Register() {
         <section className="features">
           <div className="feature">
             <h3>NIP-05 Verification</h3>
-            <p>Verify your Nostr identity. Show up as alice@cloistr.xyz in all Nostr clients.</p>
+            <p>Verify your Nostr identity. Show up as {nip05Address('alice')} in all Nostr clients.</p>
           </div>
           <div className="feature">
             <h3>Lightning Address</h3>

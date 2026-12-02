@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { hasDisallowedUsernameChars, isValidUsername, normalizeUsernameInput } from '../lib/validators'
 import type { AvailabilityResponse } from '../lib/types'
 import { formatPrice, hasPrice, formatTier } from '../lib/pricing'
+import { nip05Suffix } from '../lib/config'
 
 const INVALID_USERNAME = 'Invalid username. Use 2-50 lowercase letters, numbers, underscores, or hyphens.'
 
@@ -119,7 +120,7 @@ export function UsernameInput({ onSelect, disabled }: UsernameInputProps) {
           disabled={disabled}
           maxLength={50}
         />
-        <span className="domain-suffix">@cloistr.xyz</span>
+        {nip05Suffix() && <span className="domain-suffix">{nip05Suffix()}</span>}
       </div>
 
       {!error && username.length > 0 && username.length < 2 && (
