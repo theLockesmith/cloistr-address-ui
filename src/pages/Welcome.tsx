@@ -1,4 +1,5 @@
 import { useNostrAuth } from '@cloistr/ui/auth'
+import { nip05Address } from '../lib/config'
 
 export function Welcome() {
   const { authState } = useNostrAuth()
@@ -33,7 +34,7 @@ export function Welcome() {
             <div className="welcome-actions">
               <p className="welcome-text">
                 Cloistr Me is an identity service for the Nostr network.
-                Get a human-readable address like <strong>you@cloistr.xyz</strong> that
+                Get a human-readable address like <strong>{nip05Address('you')}</strong> that
                 verifies your identity and lets you receive Lightning payments.
               </p>
               <div className="action-buttons">
@@ -55,7 +56,7 @@ export function Welcome() {
               <h3>Identity Verification</h3>
               <p>
                 Your address proves you are who you say you are on Nostr.
-                When someone sees <em>alice@cloistr.xyz</em>, they know it's really you.
+                When someone sees <em>{nip05Address('alice')}</em>, they know it's really you.
               </p>
             </div>
             <div className="info-card">
