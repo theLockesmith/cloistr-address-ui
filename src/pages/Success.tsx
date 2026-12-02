@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom'
+import { nip05Address } from '../lib/config'
 
 export function Success() {
   const params = useParams<{ username: string }>()
@@ -12,7 +13,7 @@ export function Success() {
           You are now the proud owner of
         </p>
         <p className="address-display">
-          {params.username}@cloistr.xyz
+          {nip05Address(params.username ?? '')}
         </p>
 
         <div className="success-features">
@@ -25,7 +26,7 @@ export function Success() {
               <strong>Lightning Address:</strong> Configure forwarding to receive payments.
             </li>
             <li>
-              <strong>Update Profile:</strong> Add <code>{params.username}@cloistr.xyz</code> to your Nostr profile.
+              <strong>Update Profile:</strong> Add <code>{nip05Address(params.username ?? '')}</code> to your Nostr profile.
             </li>
           </ul>
         </div>
@@ -44,7 +45,7 @@ export function Success() {
           <p>
             In your Nostr client profile settings, set your NIP-05 identifier to:
           </p>
-          <code className="nip05-code">{params.username}@cloistr.xyz</code>
+          <code className="nip05-code">{nip05Address(params.username ?? '')}</code>
         </div>
       </div>
     </div>

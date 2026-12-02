@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { isValidLightningAddress, isValidNWCConnectionURI } from '../lib/validators'
 import type { LightningConfig as LightningConfigType } from '../lib/types'
+import { nip05Suffix } from '../lib/config'
 
 interface LightningConfigProps {
   config: LightningConfigType | undefined
@@ -74,7 +75,7 @@ export function LightningConfig({ config, onSave }: LightningConfigProps) {
     <div className="lightning-config">
       <h3>Lightning Address Settings</h3>
       <p className="config-description">
-        Configure how payments to your @cloistr.xyz Lightning Address are handled.
+        Configure how payments to your {nip05Suffix() ? `${nip05Suffix()} ` : ''}Lightning Address are handled.
       </p>
 
       <div className="config-options">
@@ -134,7 +135,7 @@ export function LightningConfig({ config, onSave }: LightningConfigProps) {
             onChange={(e) => setProxyAddress(e.target.value)}
           />
           <p className="input-hint">
-            Payments to your @cloistr.xyz address will be forwarded to this Lightning Address.
+            Payments to your {nip05Suffix() ? `${nip05Suffix()} ` : ''}address will be forwarded to this Lightning Address.
             You receive payments directly - we never hold your funds.
           </p>
         </div>

@@ -4,6 +4,7 @@ import { LoginPrompt } from '@cloistr/ui/components'
 import { api } from '../lib/api'
 import { LightningConfig, CreditBalance, RelayHints, AddressTransfer, StorageTopups } from '../components'
 import type { AddressResponse, CreditBalanceResponse } from '../lib/types'
+import { nip05Suffix } from '../lib/config'
 
 export function Dashboard() {
   const { authState, signer } = useNostrAuth()
@@ -182,7 +183,7 @@ export function Dashboard() {
             ) : (
               <div className="no-address">
                 <h2>No Address Found</h2>
-                <p>You don't own a @cloistr.xyz address yet.</p>
+                <p>You don&apos;t own {nip05Suffix() ? `a ${nip05Suffix()}` : 'an'} address yet.</p>
                 <a href="/" className="btn btn-primary">
                   Get Your Address
                 </a>
