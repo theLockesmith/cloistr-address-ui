@@ -74,3 +74,15 @@ build:
 smoke-test:
   extends: .smoke-test
   needs: ["build"]
+  # The image has no CLOISTR_* defaults (it fails closed and reports each
+  # missing setting as a console error, which smoke treats as a failure).
+  # Job variables reach the service container, so the app under test starts
+  # configured, as it is in every real deployment. Staging-shaped values.
+  variables:
+    CLOISTR_RELAY_URL: "wss://relay.staging.cloistr.xyz"
+    CLOISTR_SIGNER_URL: "https://signer.staging.cloistr.xyz"
+    CLOISTR_BLOSSOM_URL: "https://files.staging.cloistr.xyz"
+    CLOISTR_DISCOVERY_URL: "https://discover.staging.cloistr.xyz"
+    CLOISTR_APP_URL: "https://me.staging.cloistr.xyz"
+    CLOISTR_ENVIRONMENT: "staging"
+    CLOISTR_NIP05_DOMAIN: "me.staging.cloistr.xyz"

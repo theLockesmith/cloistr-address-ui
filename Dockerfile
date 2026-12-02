@@ -25,14 +25,19 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 # before nginx starts, which is how /config.js carries runtime service URLs.
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 
-# Production values as defaults, so an unconfigured container is production.
+# No defaults: the deployment supplies every value (cloistr-config). They are
+# declared empty so envsubst still substitutes them; an unset name would leave
+# a literal ${CLOISTR_...} in /config.js. An unconfigured container therefore
+# serves empty values and the app reports the missing setting, never a
+# production host. Checked by scripts/test-config-js.sh.
 # The filter keeps envsubst away from nginx's own $variables.
-ENV CLOISTR_RELAY_URL=wss://relay.cloistr.xyz \
-    CLOISTR_SIGNER_URL=https://signer.cloistr.xyz \
-    CLOISTR_BLOSSOM_URL=https://files.cloistr.xyz \
-    CLOISTR_DISCOVERY_URL=https://discover.cloistr.xyz \
-    CLOISTR_APP_URL=https://me.cloistr.xyz \
-    CLOISTR_ENVIRONMENT=production \
+ENV CLOISTR_RELAY_URL="" \
+    CLOISTR_SIGNER_URL="" \
+    CLOISTR_BLOSSOM_URL="" \
+    CLOISTR_DISCOVERY_URL="" \
+    CLOISTR_APP_URL="" \
+    CLOISTR_ENVIRONMENT="" \
+    CLOISTR_NIP05_DOMAIN="" \
     NGINX_ENVSUBST_FILTER=^CLOISTR_
 
 EXPOSE 8080
