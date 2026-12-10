@@ -12,6 +12,16 @@ RUN npm ci
 # Copy source
 COPY . .
 
+# Build identity for /version.json (@cloistr/vite-config buildVersionPlugin).
+# The kaniko template passes the CI_* values as build-args. CI=true makes the
+# build refuse to finish when it cannot name its commit, as a CI job would;
+# declared after the install because it also changes how npm installs.
+# A local `docker build` without them: pass --build-arg CI= to build anyway.
+ARG CI=true
+ARG CI_COMMIT_SHA
+ARG CI_COMMIT_REF_NAME
+ARG CI_PIPELINE_ID
+
 # Build
 RUN npm run build
 
