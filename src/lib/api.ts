@@ -27,12 +27,13 @@ export class AddressAPI {
     this.signer = signer;
   }
 
-  private async authHeaders(url: string, method: string): Promise<HeadersInit> {
+  // body: the exact string the request sends, so the signature covers it.
+  private async authHeaders(url: string, method: string, body?: string): Promise<HeadersInit> {
     if (!this.signer) {
       throw new Error('Not authenticated');
     }
     const fullUrl = url.startsWith('http') ? url : `${window.location.origin}${url}`;
-    const authHeader = await createNip98Header(fullUrl, method, this.signer);
+    const authHeader = await createNip98Header(fullUrl, method, this.signer, body);
     return {
       'Content-Type': 'application/json',
       'Authorization': authHeader,
@@ -90,11 +91,12 @@ export class AddressAPI {
   // Authenticated - get purchase quote
   async getPurchaseQuote(username: string): Promise<PurchaseQuoteResponse> {
     const url = `${this.baseUrl}/purchase/quote`;
-    const headers = await this.authHeaders(url, 'POST');
+    const body = JSON.stringify({ username });
+    const headers = await this.authHeaders(url, 'POST', body);
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ username }),
+      body,
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
@@ -106,11 +108,12 @@ export class AddressAPI {
   // Authenticated - create purchase invoice
   async createPurchaseInvoice(username: string, useCredits = false): Promise<PurchaseInvoiceResponse> {
     const url = `${this.baseUrl}/purchase/invoice`;
-    const headers = await this.authHeaders(url, 'POST');
+    const body = JSON.stringify({ username, use_credits: useCredits });
+    const headers = await this.authHeaders(url, 'POST', body);
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ username, use_credits: useCredits }),
+      body,
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
@@ -147,11 +150,12 @@ export class AddressAPI {
   // Authenticated - update Lightning config
   async updateLightningConfig(config: Partial<LightningConfig>): Promise<LightningConfig> {
     const url = `${this.baseUrl}/addresses/lightning`;
-    const headers = await this.authHeaders(url, 'PUT');
+    const body = JSON.stringify(config);
+    const headers = await this.authHeaders(url, 'PUT', body);
     const response = await fetch(url, {
       method: 'PUT',
       headers,
-      body: JSON.stringify(config),
+      body,
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
@@ -175,11 +179,12 @@ export class AddressAPI {
   // 425 means the 7-day cooldown is running; the server says until when.
   async transferAddress(newPubkey: string): Promise<void> {
     const url = `${this.baseUrl}/addresses/transfer`;
-    const headers = await this.authHeaders(url, 'POST');
+    const body = JSON.stringify({ new_pubkey: newPubkey });
+    const headers = await this.authHeaders(url, 'POST', body);
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ new_pubkey: newPubkey }),
+      body,
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
@@ -203,11 +208,12 @@ export class AddressAPI {
   // Authenticated - invoice a catalog product for the caller
   async purchaseProduct(productId: string): Promise<ProductInvoiceResponse> {
     const url = `${this.baseUrl}/purchase/product`;
-    const headers = await this.authHeaders(url, 'POST');
+    const body = JSON.stringify({ product_id: productId });
+    const headers = await this.authHeaders(url, 'POST', body);
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ product_id: productId }),
+      body,
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
@@ -219,14 +225,15 @@ export class AddressAPI {
   // Authenticated - withdraw credits
   async withdrawCredits(amountSats: number, lightningAddress: string): Promise<CreditWithdrawResponse> {
     const url = `${this.baseUrl}/credits/withdraw`;
-    const headers = await this.authHeaders(url, 'POST');
+    const body = JSON.stringify({
+      amount_sats: amountSats,
+      lightning_address: lightningAddress,
+    });
+    const headers = await this.authHeaders(url, 'POST', body);
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({
-        amount_sats: amountSats,
-        lightning_address: lightningAddress,
-      }),
+      body,
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
