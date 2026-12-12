@@ -86,6 +86,9 @@ smoke-test:
     CLOISTR_APP_URL: "https://me.staging.cloistr.xyz"
     CLOISTR_ENVIRONMENT: "staging"
     CLOISTR_NIP05_DOMAIN: "me.staging.cloistr.xyz"
+    # The smoke host is not a cloistr.xyz address, so @cloistr/ui (0.52) cannot
+    # take the base domain from it.
+    CLOISTR_BASE_DOMAIN: "staging.cloistr.xyz"
   # The shared smoke script, then a check that /config.js is complete and the
   # page shows no #cloistr-config-error (scripts/smoke-config-check.cjs), then
   # that /version.json names this pipeline's commit and is served uncached
